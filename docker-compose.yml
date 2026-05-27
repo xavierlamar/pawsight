@@ -1,0 +1,38 @@
+version: "3.9"
+
+services:
+  mlflow:
+    image: python:3.10-slim
+    working_dir: /mlflow
+    volumes:
+      - mlflow_data:/mlflow/mlruns
+    command: >
+      bash -c "pip install mlflow -q &&
+               mlflow server
+               --host 0.0.0.0
+               --port 5000
+               --backend-store-uri sqlite:///mlflow.db
+               --default-artifact-root /mlflow/mlruns"
+    ports:
+      - "5000:5000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 10s
+      retries: 5
+
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+      - MODEL_URI=models:/pawsight-cnn/latest
+      - LOCAL_MODEL_PATH=models/pawsight_cnn
+    volumes:
+      - ./models:/app/models:ro
+    depends_on:
+      mlflow:
+        condition: service_healthy
+
+volumes:
+  mlflow_data:

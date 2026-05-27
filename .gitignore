@@ -1,0 +1,27 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.env
+.venv/
+venv/
+
+# MLflow artifacts
+mlruns/
+mlartifacts/
+
+# Saved models
+models/*.keras
+models/*.h5
+models/*.pb
+
+# Dataset (add your own data)
+dataset/training_set/
+dataset/test_set/
+dataset/single_prediction/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
